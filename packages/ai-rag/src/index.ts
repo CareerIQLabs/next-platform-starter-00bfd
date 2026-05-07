@@ -1,0 +1,3 @@
+export interface RagChunk { id: string; source: 'bpmn' | 'dsl' | 'incident' | 'deployment' | 'architecture'; text: string; embedding: number[]; }
+export function chunkText(id: string, source: RagChunk['source'], text: string, size = 300): RagChunk[] { const chunks: RagChunk[] = []; for (let i = 0; i < text.length; i += size) chunks.push({ id: `${id}_${i / size}`, source, text: text.slice(i, i + size), embedding: [0, 0, 0] }); return chunks; }
+export function rankChunks(queryEmbedding: number[], chunks: RagChunk[]): RagChunk[] { const score = (a: number[], b: number[]) => a.reduce((acc, v, i) => acc + v * (b[i] ?? 0), 0); return [...chunks].sort((a, b) => score(queryEmbedding, b.embedding) - score(queryEmbedding, a.embedding)); }
