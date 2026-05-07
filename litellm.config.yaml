@@ -1,0 +1,14 @@
+model_list:
+  - model_name: orchestration_reasoning
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+  - model_name: runtime_analysis
+    litellm_params:
+      model: anthropic/claude-sonnet-4
+  - model_name: fast_chat
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+router_settings:
+  routing_strategy: latency-based-routing
+  fallbacks:
+    - orchestration_reasoning: [fast_chat, runtime_analysis]
