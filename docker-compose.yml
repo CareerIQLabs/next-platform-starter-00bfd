@@ -1,0 +1,31 @@
+version: '3.9'
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: orchestration
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+  api:
+    image: node:22
+    working_dir: /workspace
+    command: sh -c "npm install && API_PORT=4101 npm run -w @apps/api start"
+    volumes: [".:/workspace"]
+    ports: ["4101:4101"]
+  web:
+    image: node:22
+    working_dir: /workspace
+    command: sh -c "npm install && npm run -w @apps/web dev"
+    volumes: [".:/workspace"]
+    ports: ["4100:4100"]
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    command: ["--config","/app/litellm.config.yaml","--port","4000"]
+    volumes: ["./litellm.config.yaml:/app/litellm.config.yaml"]
+    env_file: [".env"]
+    ports: ["4000:4000"]
